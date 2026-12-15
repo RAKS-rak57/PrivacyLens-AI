@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}PrivacyLens | Sanitization & Transposition Studio{% endblock %}
+{% block page_heading %}Module 2: Sanitization & Classical Transposition{% endblock %}
+{% block page_subheading %}Purge leaking metadata markers and apply key-driven spatial transposition pre-processing{% endblock %}
+
+{% block content %}
+{% if not active_media %}
+<div class="glass-panel" style="text-align: center; padding: 60px 30px;">
+  <div style="width: 60px; height: 60px; border-radius: 50%; background: rgba(229, 169, 93, 0.1); border: 1px solid rgba(229, 169, 93, 0.3); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
+    <i class="fa-solid fa-wand-magic-sparkles" style="font-size: 1.6rem; color: var(--amber-primary);"></i>
+  </div>
+  <h3 style="font-size: 1.2rem; font-weight: 700; color: #fff; margin-bottom: 8px;">No Media Loaded</h3>
+  <p style="font-size: 0.85rem; color: var(--text-secondary); max-width: 440px; margin: 0 auto 20px;">
+    Please upload or load an image in Module 1 first before running the sanitization pipeline.
+  </p>
+  <a href="{{ url_for('studio') }}" class="btn-amber">
+    <i class="fa-solid fa-arrow-left"></i> Go to Metadata Profiler
+  </a>
+</div>
+{% else %}
+
+<!-- 3-STAGE TRANSFORMATION VIEW -->
+<div style="margin-bottom: 32px;">
+  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
+    <div>
+      <h3 style="font-size: 1.3rem; font-weight: 700; color: #fff;">3-Stage Cryptographic Media Transformation</h3>
+      <p style="font-size: 0.82rem; color: var(--text-muted);">From raw metadata leak to classical transposition pre-processing to sanitized raster asset</p>
+    </div>
+    <form action="{{ url_for('trigger_sanitization') }}" method="POST">
+      <button type="submit" class="btn-amber" style="padding: 10px 22px; font-size: 0.85rem;">
+        <i class="fa-solid fa-rotate"></i> Re-Execute Pipeline
+      </button>
+    </form>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
+    
+    <!-- Stage 1: Original Media -->
+    <div class="glass-panel" style="border-top: 3px solid var(--color-danger);">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+        <span class="badge-chip badge-danger">Stage 1: Raw Ingestion</span>
+        <span style="font-size: 0.72rem; color: var(--color-danger); font-weight: 600;"><i class="fa-solid fa-triangle-exclamation"></i> High Risk</span>
+      </div>
+      <div style="border-radius: var(--radius-md); overflow: hidden; background: #000; height: 220px; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; border: 1px solid var(--glass-border);">
+        <img src="{{ active_media.original_preview_url }}" alt="Original" style="max-height: 220px; max-width: 100%; object-fit: contain;">
+      </div>
+      <h4 style="font-size: 0.92rem; font-weight: 700; color: #fff; margin-bottom: 6px;">Unsanitized Source Asset</h4>
+      <p style="font-size: 0.76rem; color: var(--text-secondary); line-height: 1.4; margin-bottom: 10px;">
+        Contains active EXIF segments, embedded GPS telemetry, and camera firmware fingerprints.
+      </p>
+      <div style="background: rgba(0,0,0,0.3); padding: 8px 12px; border-radius: var(--radius-sm); font-size: 0.72rem;">
+        <span style="color: var(--text-muted);">SHA-256: </span>
+        <span class="hash-font">{{ sanitize_data.original_sha256[:20] }}...</span>
+      </div>
+    </div>
+
+    <!-- Stage 2: Classical Transposition Layer (Unit 1) -->
+    <div class="glass-panel" style="border-top: 3px solid var(--amber-primary);">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+        <span class="badge-chip badge-warning">Stage 2: Transposition Pre-Process</span>
+        <span style="font-size: 0.72rem; color: var(--amber-primary); font-weight: 600;"><i class="fa-solid fa-dice-d20"></i> Syllabus Unit 1</span>
+      </div>
+      <div style="border-radius: var(--radius-md); overflow: hidden; background: #000; height: 220px; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; border: 1px solid var(--glass-border);">
+        <img src="{{ active_media.permuted_preview_url }}" alt="Permuted Transposition" style="max-height: 220px; max-width: 100%; object-fit: contain;">
+      </div>
+      <h4 style="font-size: 0.92rem; font-weight: 700; color: #fff; margin-bottom: 6px;">Key-Driven Block Permutation</h4>
+      <p style="font-size: 0.76rem; color: var(--text-secondary); line-height: 1.4; margin-bottom: 10px;">
+        Classical transposition algorithm rearranges 2D pixel spatial blocks, destroying adjacent pixel correlation.
+      </p>
+      <div style="background: rgba(0,0,0,0.3); padding: 8px 12px; border-radius: var(--radius-sm); font-size: 0.72rem;">
+        <span style="color: var(--text-muted);">Permutation Seed: </span>
+        <span class="hash-font">PRNG-Seed-0x2A (Reversible Matrix)</span>
+      </div>
+    </div>
+
+    <!-- Stage 3: Sanitized Output Media -->
+    <div class="glass-panel" style="border-top: 3px solid var(--color-success);">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+        <span class="badge-chip badge-success">Stage 3: Verified Clean Asset</span>
+        <span style="font-size: 0.72rem; color: var(--color-success); font-weight: 600;"><i class="fa-solid fa-check"></i> Zero Metadata</span>
+      </div>
+      <div style="border-radius: var(--radius-md); overflow: hidden; background: #000; height: 220px; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; border: 1px solid var(--glass-border);">
+        <img src="{{ active_media.sanitized_preview_url }}" alt="Sanitized" style="max-height: 220px; max-width: 100%; object-fit: contain;">
+      </div>
+      <h4 style="font-size: 0.92rem; font-weight: 700; color: #fff; margin-bottom: 6px;">Sanitized Public Raster</h4>
+      <p style="font-size: 0.76rem; color: var(--text-secondary); line-height: 1.4; margin-bottom: 10px;">
+        100% of APP1 metadata stripped. Clean re-encoded raster with verified zero remaining EXIF tags.
+      </p>
+      <div style="background: rgba(0,0,0,0.3); padding: 8px 12px; border-radius: var(--radius-sm); font-size: 0.72rem;">
+        <span style="color: var(--text-muted);">SHA-256: </span>
+        <span class="hash-font">{{ sanitize_data.sanitized_sha256[:20] }}...</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- AUDIT METRICS & ATTESTATION -->
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 32px;">
+  
+  <!-- ATTESTATION CARD -->
+  <div class="glass-panel">
+    <h4 style="font-size: 1.05rem; font-weight: 700; color: #fff; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+      <i class="fa-solid fa-certificate" style="color: var(--color-success);"></i> Cryptographic Sanitization Attestation
+    </h4>
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: rgba(0,0,0,0.3); border-radius: var(--radius-sm);">
+        <span style="font-size: 0.82rem; color: var(--text-secondary);">Remaining Metadata Tags:</span>
+        <span class="badge-chip badge-success">{{ sanitize_data.remaining_metadata_tags }} Tags (100% Purged)</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: rgba(0,0,0,0.3); border-radius: var(--radius-sm);">
+        <span style="font-size: 0.82rem; color: var(--text-secondary);">Visual Perception Fidelity (pHash):</span>
+        <span style="font-size: 0.88rem; font-weight: 700; color: var(--color-success);">{{ sanitize_data.visual_fidelity_percentage }}% Preserved</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: rgba(0,0,0,0.3); border-radius: var(--radius-sm);">
+        <span style="font-size: 0.82rem; color: var(--text-secondary);">Anti-Steganographic Scrubbing:</span>
+        <span class="badge-chip badge-success"><i class="fa-solid fa-check"></i> Passed (Bit-depth normalized)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- OWNER METADATA DUAL-VAULT STATUS -->
+  <div class="glass-panel">
+    <h4 style="font-size: 1.05rem; font-weight: 700; color: #fff; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+      <i class="fa-solid fa-box-archive" style="color: var(--amber-primary);"></i> Dual-State Owner Provenance Vault
+    </h4>
+    <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 14px;">
+      While the public stream is sterilized of all tracking tags, the original EXIF forensic payload is sealed in an 
+      <strong>RSA-OAEP Encrypted Vault</strong>, accessible only with your Owner Key.
+    </p>
+    <div style="background: rgba(0,0,0,0.4); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--glass-border); margin-bottom: 14px;">
+      <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase;">Owner Vault Ciphertext Fingerprint</div>
+      <div class="hash-font" style="margin-top: 4px; word-break: break-all;">
+        {{ active_media.vault_fingerprint }}
+      </div>
+    </div>
+    <div style="display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--text-muted);">
+      <span>Asymmetric Scheme: <strong>RSA-2048 + OAEP-SHA256</strong></span>
+      <span style="color: var(--amber-primary);"><i class="fa-solid fa-lock"></i> Owner Key Bound</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- NEXT STAGE CTA -->
+<div style="display: flex; justify-content: space-between; align-items: center;">
+  <a href="{{ url_for('studio') }}" class="btn-glass">
+    <i class="fa-solid fa-arrow-left"></i> Return to Metadata Profiler
+  </a>
+  <a href="{{ url_for('encrypt_share_view') }}" class="btn-amber" style="padding: 14px 32px;">
+    <span>Proceed to Module 3 & 4: Encryption & Ephemeral Sharing</span>
+    <i class="fa-solid fa-arrow-right"></i>
+  </a>
+</div>
+
+{% endif %}
+{% endblock %}

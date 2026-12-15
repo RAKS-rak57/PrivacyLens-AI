@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+
+{% block title %}PrivacyLens | Metadata Profiler{% endblock %}
+{% block page_heading %}Module 1: Metadata Profiler & Risk Engine{% endblock %}
+{% block page_subheading %}Detect hidden EXIF markers, calculate threat scores, and isolate high-risk coordinates{% endblock %}
+
+{% block content %}
+<div style="display: grid; grid-template-columns: 1fr 1.3fr; gap: 24px; align-items: start;">
+  
+  <!-- LEFT: UPLOAD & SAMPLE SELECTOR -->
+  <div>
+    <div class="glass-panel" style="margin-bottom: 24px;">
+      <h3 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: 8px;">
+        <i class="fa-solid fa-cloud-arrow-up" style="color: var(--amber-primary); margin-right: 8px;"></i>
+        Input Digital Media
+      </h3>
+      <p style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 20px;">
+        Upload your own JPEG/PNG file, or immediately load a real pre-packaged specimen with sensitive metadata.
+      </p>
+
+      <!-- UPLOAD FORM -->
+      <form action="{{ url_for('upload_media') }}" method="POST" enctype="multipart/form-data">
+        <div style="border: 2px dashed rgba(229, 169, 93, 0.3); border-radius: var(--radius-md); padding: 32px 20px; text-align: center; background: rgba(0,0,0,0.25); cursor: pointer; transition: var(--transition-fast);" onclick="document.getElementById('file-input').click();">
+          <i class="fa-solid fa-file-image" style="font-size: 2.4rem; color: var(--amber-primary); margin-bottom: 12px; display: block;"></i>
+          <span style="font-size: 0.9rem; font-weight: 600; color: #fff; display: block;">Choose file or drag & drop</span>
+          <span style="font-size: 0.74rem; color: var(--text-muted); margin-top: 4px; display: block;">Supports JPEG, JPG, PNG (Max 15MB)</span>
+          <input type="file" id="file-input" name="media_file" accept=".jpg,.jpeg,.png" style="display: none;" onchange="this.form.submit()">
+        </div>
+      </form>
+
+      <!-- SAMPLE SELECTOR PILLS -->
+      <div style="margin-top: 24px;">
+        <span class="nav-label" style="padding-left: 0;">Instant Test Specimens</span>
+        <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 8px;">
+          
+          <form action="{{ url_for('load_sample', sample_id='sample_high_risk.jpg') }}" method="POST">
+            <button type="submit" class="glass-panel" style="width: 100%; text-align: left; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; cursor: pointer;">
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <i class="fa-solid fa-location-dot" style="color: var(--color-danger); font-size: 1.2rem;"></i>
+                <div>
+                  <div style="font-size: 0.85rem; font-weight: 700; color: #fff;">Specimen A: iPhone 15 Pro + NYC GPS</div>
+                  <div style="font-size: 0.72rem; color: var(--text-muted);">Contains precise geolocation, serial, camera firmware</div>
+                </div>
+              </div>
+              <span class="badge-chip badge-danger">100/100 Risk</span>
+            </button>
+          </form>
+
+          <form action="{{ url_for('load_sample', sample_id='sample_corporate.jpg') }}" method="POST">
+            <button type="submit" class="glass-panel" style="width: 100%; text-align: left; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; cursor: pointer;">
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <i class="fa-solid fa-building-shield" style="color: var(--color-warning); font-size: 1.2rem;"></i>
+                <div>
+                  <div style="font-size: 0.85rem; font-weight: 700; color: #fff;">Specimen B: Sony Alpha 7R + London Coordinates</div>
+                  <div style="font-size: 0.72rem; color: var(--text-muted);">Confidential CSO attribution & temporal stamp</div>
+                </div>
+              </div>
+              <span class="badge-chip badge-warning">High Risk</span>
+            </button>
+          </form>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- PREVIEW BOX -->
+    {% if current_media %}
+    <div class="glass-panel">
+      <h4 style="font-size: 0.95rem; font-weight: 700; color: #fff; margin-bottom: 14px;">
+        <i class="fa-solid fa-eye" style="color: var(--amber-primary); margin-right: 6px;"></i> Active Media Preview
+      </h4>
+      <div style="border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--glass-border); max-height: 280px; display: flex; align-items: center; justify-content: center; background: #000;">
+        <img src="{{ current_media.preview_url }}" alt="Uploaded Image" style="max-width: 100%; max-height: 280px; object-fit: contain;">
+      </div>
+      <div style="margin-top: 14px; display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--text-secondary);">
+        <span>Filename: <strong style="color: #fff;">{{ current_media.filename }}</strong></span>
+        <span>Size: <strong style="color: #fff;">{{ current_media.filesize_kb }} KB</strong></span>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+
+  <!-- RIGHT: METADATA & RISK ANALYSIS RESULTS -->
+  <div>
+    {% if metadata_report %}
+    
+    <!-- THREAT SCORE CARD -->
+    <div class="glass-panel" style="margin-bottom: 24px; border-left: 4px solid {% if metadata_report.risk.score >= 70 %}var(--color-danger){% elif metadata_report.risk.score >= 40 %}var(--color-warning){% else %}var(--color-success){% endif %};">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+        <div>
+          <span style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; letter-spacing: 1px;">Privacy Threat Index</span>
+          <h3 style="font-size: 2rem; font-weight: 800; color: #fff; margin-top: 4px;">
+            {{ metadata_report.risk.score }} <span style="font-size: 1rem; color: var(--text-muted); font-weight: 400;">/ 100</span>
+          </h3>
+        </div>
+        <span class="badge-chip {{ metadata_report.risk.badge }}" style="font-size: 0.85rem; padding: 6px 16px;">
+          {{ metadata_report.risk.level }}
+        </span>
+      </div>
+
+      <!-- PROGRESS BAR -->
+      <div style="width: 100%; height: 8px; background: rgba(255,255,255,0.06); border-radius: var(--radius-pill); overflow: hidden; margin-bottom: 16px;">
+        <div style="width: {{ metadata_report.risk.score }}%; height: 100%; background: {% if metadata_report.risk.score >= 70 %}linear-gradient(90deg, #faad14, #ff4d4f){% else %}linear-gradient(90deg, #52c41a, #faad14){% endif %}; border-radius: var(--radius-pill);"></div>
+      </div>
+
+      <!-- THREAT LIST -->
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        {% for threat in metadata_report.risk.threats %}
+        <div style="padding: 10px 14px; border-radius: var(--radius-sm); background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); display: flex; align-items: flex-start; gap: 10px;">
+          <i class="fa-solid fa-triangle-exclamation" style="color: {% if threat.severity == 'CRITICAL' %}var(--color-danger){% elif threat.severity == 'HIGH' %}var(--color-warning){% else %}var(--color-info){% endif %}; margin-top: 3px;"></i>
+          <div>
+            <div style="font-size: 0.82rem; font-weight: 700; color: #fff;">{{ threat.category }} <span style="font-size: 0.7rem; color: var(--text-muted); font-weight: 400;">(+{{ threat.weight }} pts)</span></div>
+            <div style="font-size: 0.76rem; color: var(--text-secondary); margin-top: 2px;">{{ threat.description }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- GPS SATELLITE HUD (IF GPS DETECTED) -->
+    {% if metadata_report.metadata.has_gps %}
+    <div class="glass-panel" style="margin-bottom: 24px; background: linear-gradient(135deg, rgba(255, 77, 79, 0.08) 0%, rgba(18, 20, 26, 0.7) 100%); border-color: rgba(255, 77, 79, 0.3);">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
+        <h4 style="font-size: 0.95rem; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-satellite" style="color: var(--color-danger);"></i> GPS Coordinate Exposure
+        </h4>
+        <span class="badge-chip badge-danger">Live Coordinate Leak</span>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
+        <div style="background: rgba(0,0,0,0.4); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--glass-border);">
+          <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">Latitude</div>
+          <div style="font-size: 1.1rem; font-weight: 700; color: #fff; font-family: 'JetBrains Mono', monospace;">
+            {{ metadata_report.metadata.latitude }}° N
+          </div>
+        </div>
+        <div style="background: rgba(0,0,0,0.4); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--glass-border);">
+          <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">Longitude</div>
+          <div style="font-size: 1.1rem; font-weight: 700; color: #fff; font-family: 'JetBrains Mono', monospace;">
+            {{ metadata_report.metadata.longitude }}° W
+          </div>
+        </div>
+      </div>
+      <p style="font-size: 0.76rem; color: var(--text-secondary);">
+        <i class="fa-solid fa-shield-virus" style="color: var(--color-danger); margin-right: 4px;"></i>
+        Physical vulnerability: An attacker can reverse-geocode these coordinates to identify exact household or office premises.
+      </p>
+    </div>
+    {% endif %}
+
+    <!-- DETECTED EXIF TAGS TABLE -->
+    <div class="glass-panel" style="margin-bottom: 24px;">
+      <h4 style="font-size: 0.95rem; font-weight: 700; color: #fff; margin-bottom: 14px;">
+        <i class="fa-solid fa-table-list" style="color: var(--amber-primary); margin-right: 6px;"></i> Raw EXIF Segment Header Analysis
+      </h4>
+      <div class="data-table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>EXIF Header Tag</th>
+              <th>Extracted Value</th>
+              <th>Privacy Classification</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for tag, val in metadata_report.metadata.raw_tags.items() %}
+            <tr>
+              <td style="font-weight: 600; color: #fff;">{{ tag }}</td>
+              <td class="hash-font">{{ val }}</td>
+              <td>
+                {% if 'GPS' in tag or 'Lat' in tag or 'Lon' in tag %}
+                  <span class="badge-chip badge-danger">Location Leak</span>
+                {% elif 'Make' in tag or 'Model' in tag or 'Serial' in tag %}
+                  <span class="badge-chip badge-warning">Hardware ID</span>
+                {% elif 'Date' in tag or 'Time' in tag %}
+                  <span class="badge-chip badge-info">Temporal</span>
+                {% else %}
+                  <span class="badge-chip" style="background: rgba(255,255,255,0.06); color: var(--text-muted);">Standard</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ACTION BUTTON TO MODULE 2 -->
+    <div style="display: flex; gap: 14px; justify-content: flex-end;">
+      <a href="{{ url_for('sanitization_view') }}" class="btn-amber" style="padding: 14px 30px;">
+        <span>Proceed to Module 2: Sanitization & Transposition</span>
+        <i class="fa-solid fa-arrow-right"></i>
+      </a>
+    </div>
+
+    {% else %}
+    <!-- EMPTY STATE -->
+    <div class="glass-panel" style="text-align: center; padding: 60px 30px;">
+      <div style="width: 60px; height: 60px; border-radius: 50%; background: rgba(229, 169, 93, 0.1); border: 1px solid rgba(229, 169, 93, 0.3); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
+        <i class="fa-solid fa-radar" style="font-size: 1.6rem; color: var(--amber-primary);"></i>
+      </div>
+      <h3 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: 8px;">No Media Loaded for Profiling</h3>
+      <p style="font-size: 0.85rem; color: var(--text-secondary); max-width: 440px; margin: 0 auto 20px;">
+        Upload a file using the dropzone on the left, or click one of the pre-loaded high-risk test specimens to inspect live EXIF leaks.
+      </p>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}

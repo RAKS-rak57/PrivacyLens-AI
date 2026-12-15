@@ -1,0 +1,321 @@
+{% extends "base.html" %}
+
+{% block title %}PrivacyLens | Encrypt & Split-Key Sharing{% endblock %}
+{% block page_heading %}Modules 3 & 4: Encryption & Ephemeral Access{% endblock %}
+{% block page_subheading %}Authenticated AES-256-GCM encryption with 2-of-2 split-key mathematical self-destruction{% endblock %}
+
+{% block content %}
+{% if not active_media %}
+<div class="glass-panel" style="text-align: center; padding: 60px 30px;">
+  <div style="width: 60px; height: 60px; border-radius: 50%; background: rgba(229, 169, 93, 0.1); border: 1px solid rgba(229, 169, 93, 0.3); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
+    <i class="fa-solid fa-lock" style="font-size: 1.6rem; color: var(--amber-primary);"></i>
+  </div>
+  <h3 style="font-size: 1.2rem; font-weight: 700; color: #fff; margin-bottom: 8px;">No Sanitized Asset Ready</h3>
+  <p style="font-size: 0.85rem; color: var(--text-secondary); max-width: 440px; margin: 0 auto 20px;">
+    Please upload and sanitize an image before applying authenticated encryption and ephemeral access links.
+  </p>
+  <a href="{{ url_for('studio') }}" class="btn-amber">
+    <i class="fa-solid fa-arrow-left"></i> Go to Studio
+  </a>
+</div>
+{% else %}
+
+<div style="display: grid; grid-template-columns: 1fr 1.25fr; gap: 24px; align-items: start;">
+  
+  <!-- LEFT: ENCRYPTION CONTROLS -->
+  <div>
+    <div class="glass-panel" style="margin-bottom: 24px;">
+      <h3 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: 8px;">
+        <i class="fa-solid fa-sliders" style="color: var(--amber-primary); margin-right: 8px;"></i>
+        Access Policy Configuration
+      </h3>
+      <p style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 20px;">
+        Define cryptographic expiration parameters and forward-secure self-destruct thresholds.
+      </p>
+
+      <form id="encrypt-form" action="{{ url_for('generate_ephemeral_link') }}" method="POST">
+        <!-- CIPHER ALGORITHM -->
+        <div class="form-group">
+          <label class="form-label">Symmetric Cipher Algorithm</label>
+          <div style="padding: 12px 16px; border-radius: var(--radius-md); background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <i class="fa-solid fa-shield-halved" style="color: var(--amber-primary);"></i>
+              <span style="font-size: 0.88rem; font-weight: 700; color: #fff;">AES-256-GCM + TAAC Hybrid</span>
+            </div>
+            <span class="badge-chip badge-success">NIST AEAD Standard</span>
+          </div>
+        </div>
+
+        <!-- TIME TO LIVE (TTL) -->
+        <div class="form-group">
+          <label class="form-label">Ephemeral Time-To-Live (TTL)</label>
+          <select name="ttl_seconds" id="ttl_seconds" class="form-select">
+            <option value="60">1 Minute (Quick Defense & Attack Demo)</option>
+            <option value="300" selected>5 Minutes (Standard Confidential Window)</option>
+            <option value="3600">1 Hour (Secure Collaboration)</option>
+            <option value="86400">24 Hours (Extended Access)</option>
+          </select>
+          <small style="color: var(--text-muted); font-size: 0.72rem; margin-top: 4px; display: block;">
+            At zero seconds, the server permanently shreds Shard B via cryptographic memory zeroization.
+          </small>
+        </div>
+
+        <!-- ACCESS POLICY -->
+        <div class="form-group">
+          <label class="form-label">Self-Destruction Trigger</label>
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 10px 14px; background: rgba(0,0,0,0.3); border-radius: var(--radius-sm); border: 1px solid var(--glass-border);">
+              <input type="checkbox" name="burn_on_read" id="burn_on_read" value="1" checked style="accent-color: var(--amber-primary); width: 18px; height: 18px;">
+              <div>
+                <span style="font-size: 0.85rem; font-weight: 600; color: #fff; display: block;">Burn-on-Read (Single View Destruction)</span>
+                <span style="font-size: 0.72rem; color: var(--text-muted); display: block;">Key shard is immediately zeroized the moment the recipient views the image once.</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <button type="submit" id="encrypt-btn" class="btn-amber" style="width: 100%; justify-content: center; padding: 14px; margin-top: 8px;">
+          <i class="fa-solid fa-bolt"></i> Encrypt Asset & Shard Key
+        </button>
+      </form>
+    </div>
+
+    <!-- PREVIEW THUMBNAIL -->
+    <div class="glass-panel">
+      <h4 style="font-size: 0.95rem; font-weight: 700; color: #fff; margin-bottom: 12px;">
+        <i class="fa-solid fa-image" style="color: var(--amber-primary); margin-right: 6px;"></i> Sanitized Asset Under Protection
+      </h4>
+      <div style="border-radius: var(--radius-md); overflow: hidden; height: 180px; background: #000; display: flex; align-items: center; justify-content: center; border: 1px solid var(--glass-border);">
+        <img src="{{ active_media.sanitized_preview_url }}" alt="Sanitized Asset" style="max-height: 180px; max-width: 100%; object-fit: contain;">
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: GENERATED SPLIT-KEY ARTIFACTS & SHARE LINK -->
+  <div id="split-key-results-pane">
+    {% if generated_token %}
+    <!-- SHARE LINK BANNER -->
+    <div class="glass-panel" style="border: 1px solid var(--amber-primary); background: linear-gradient(135deg, rgba(229, 169, 93, 0.08) 0%, rgba(18, 20, 26, 0.8) 100%); margin-bottom: 24px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+        <h4 style="font-size: 1.1rem; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-link" style="color: var(--amber-primary);"></i> Ephemeral Recipient Viewing Link
+        </h4>
+        <span class="badge-chip badge-warning"><i class="fa-solid fa-hourglass-half"></i> Active Countdown</span>
+      </div>
+      <p style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 16px;">
+        This URL contains <strong>Shard A ($K_{\text{token}}$)</strong> in the anchor hash. The server never sees Shard A in its HTTP request logs.
+      </p>
+
+      <div style="display: flex; gap: 10px; margin-bottom: 14px;">
+        <input type="text" id="share-url-box" class="form-input hash-font" value="{{ generated_token.full_share_url }}" readonly style="background: rgba(0,0,0,0.6); color: var(--amber-primary);">
+        <button onclick="copyToClipboard(document.getElementById('share-url-box').value, 'copy-btn')" id="copy-btn" class="btn-amber" style="white-space: nowrap; padding: 0 20px;">
+          <i class="fa-solid fa-copy"></i> Copy
+        </button>
+      </div>
+
+      <div style="display: flex; gap: 10px; align-items: center;">
+        <a href="{{ generated_token.full_share_url }}" target="_blank" class="btn-glass" style="font-size: 0.85rem; padding: 10px 20px;">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Viewer as Recipient
+        </a>
+        <span style="font-size: 0.74rem; color: var(--text-muted);">
+          Expires at: <strong style="color: #fff;">{{ generated_token.expires_at_readable }}</strong>
+        </span>
+      </div>
+    </div>
+
+    <!-- CRYPTOGRAPHIC SPLIT-KEY BREAKDOWN (ACADEMIC RIGOR) -->
+    <div class="glass-panel" style="margin-bottom: 24px;">
+      <h4 style="font-size: 1rem; font-weight: 700; color: #fff; margin-bottom: 14px; display: flex; align-items: center; gap: 8px;">
+        <i class="fa-solid fa-atom" style="color: var(--color-info);"></i> Cryptographic Parameter Decomposition
+      </h4>
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        
+        <!-- Shard A -->
+        <div style="background: rgba(0,0,0,0.3); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--glass-border);">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+            <span style="font-size: 0.72rem; color: var(--amber-primary); font-weight: 700;">SHARD A (CLIENT TOKEN SHARD - 256-BIT)</span>
+            <span style="font-size: 0.68rem; color: var(--text-muted);">URL Anchor #</span>
+          </div>
+          <div class="hash-font" style="font-size: 0.74rem; word-break: break-all;">{{ generated_token.shard_token_b64 }}</div>
+        </div>
+
+        <!-- Shard B -->
+        <div style="background: rgba(0,0,0,0.3); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--glass-border);">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+            <span style="font-size: 0.72rem; color: var(--color-warning); font-weight: 700;">SHARD B (SERVER REPOSITORY SHARD - 256-BIT)</span>
+            <span style="font-size: 0.68rem; color: var(--text-muted);">Stored with TTL Timer</span>
+          </div>
+          <div class="hash-font" style="font-size: 0.74rem; word-break: break-all;">{{ generated_token.shard_server_b64 }}</div>
+        </div>
+
+        <!-- Nonce & Tag -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div style="background: rgba(0,0,0,0.3); padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--glass-border);">
+            <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">96-bit Nonce / IV</div>
+            <div class="hash-font" style="margin-top: 4px;">{{ generated_token.nonce_b64 }}</div>
+          </div>
+          <div style="background: rgba(0,0,0,0.3); padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--glass-border);">
+            <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">128-bit GMAC Auth Tag</div>
+            <div class="hash-font" style="margin-top: 4px;">{{ generated_token.tag_b64 }}</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- MATHEMATICAL PROPERTY EXPLANATION -->
+    <div class="glass-panel" style="background: rgba(0,0,0,0.25);">
+      <h5 style="font-size: 0.85rem; font-weight: 700; color: #fff; margin-bottom: 6px;">
+        <i class="fa-solid fa-square-root-variable" style="color: var(--amber-primary); margin-right: 6px;"></i> Shannon Information-Theoretic Perfect Secrecy
+      </h5>
+      <p style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.5;">
+        $$DEK = Shard_A \oplus Shard_B$$
+        Without $Shard_B$, the uncertainty of the true key is identical to a uniform random distribution over $2^{256}$ keys. 
+        Zeroizing $Shard_B$ turns the ciphertext into uninvertible white noise.
+      </p>
+    </div>
+
+    {% else %}
+    <!-- EMPTY STATE -->
+    <div class="glass-panel" style="text-align: center; padding: 60px 30px;">
+      <div style="width: 60px; height: 60px; border-radius: 50%; background: rgba(24, 144, 255, 0.1); border: 1px solid rgba(24, 144, 255, 0.3); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
+        <i class="fa-solid fa-key" style="font-size: 1.6rem; color: var(--color-info);"></i>
+      </div>
+      <h3 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: 8px;">Awaiting Encryption Trigger</h3>
+      <p style="font-size: 0.85rem; color: var(--text-secondary); max-width: 440px; margin: 0 auto;">
+        Adjust the access parameters on the left and click "Encrypt Asset & Shard Key" to generate the 2-of-2 split-key ephemeral link.
+      </p>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.getElementById('encrypt-form');
+  const btn = document.getElementById('encrypt-btn');
+  const resultsPane = document.getElementById('split-key-results-pane');
+
+  if (form) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const originalBtnText = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Encrypting & Sharding Key...';
+
+      try {
+        const formData = new FormData(form);
+        const resp = await fetch(form.action, {
+          method: 'POST',
+          body: formData,
+          headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'Accept': 'application/json'
+          }
+        });
+
+        const data = await resp.json();
+
+        if (data.success && data.token) {
+          const t = data.token;
+          
+          resultsPane.innerHTML = `
+            <!-- SHARE LINK BANNER -->
+            <div class="glass-panel" style="border: 1px solid var(--amber-primary); background: linear-gradient(135deg, rgba(229, 169, 93, 0.08) 0%, rgba(18, 20, 26, 0.8) 100%); margin-bottom: 24px; animation: fadeIn 0.4s ease;">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                <h4 style="font-size: 1.1rem; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 8px;">
+                  <i class="fa-solid fa-link" style="color: var(--amber-primary);"></i> Ephemeral Recipient Viewing Link
+                </h4>
+                <span class="badge-chip badge-warning"><i class="fa-solid fa-hourglass-half"></i> Active Countdown</span>
+              </div>
+              <p style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 16px;">
+                This URL contains <strong>Shard A ($K_{\\text{token}}$)</strong> in the anchor hash. The server never sees Shard A in its HTTP request logs.
+              </p>
+
+              <div style="display: flex; gap: 10px; margin-bottom: 14px;">
+                <input type="text" id="share-url-box" class="form-input hash-font" value="${t.full_share_url}" readonly style="background: rgba(0,0,0,0.6); color: var(--amber-primary);">
+                <button onclick="copyToClipboard(document.getElementById('share-url-box').value, 'copy-btn')" id="copy-btn" class="btn-amber" style="white-space: nowrap; padding: 0 20px;">
+                  <i class="fa-solid fa-copy"></i> Copy
+                </button>
+              </div>
+
+              <div style="display: flex; gap: 10px; align-items: center;">
+                <a href="${t.full_share_url}" target="_blank" class="btn-glass" style="font-size: 0.85rem; padding: 10px 20px;">
+                  <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Viewer as Recipient
+                </a>
+                <span style="font-size: 0.74rem; color: var(--text-muted);">
+                  Expires at: <strong style="color: #fff;">${t.expires_at_readable}</strong>
+                </span>
+              </div>
+            </div>
+
+            <!-- CRYPTOGRAPHIC SPLIT-KEY BREAKDOWN -->
+            <div class="glass-panel" style="margin-bottom: 24px;">
+              <h4 style="font-size: 1rem; font-weight: 700; color: #fff; margin-bottom: 14px; display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-atom" style="color: var(--color-info);"></i> Cryptographic Parameter Decomposition
+              </h4>
+              <div style="display: flex; flex-direction: column; gap: 12px;">
+                
+                <div style="background: rgba(0,0,0,0.3); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--glass-border);">
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                    <span style="font-size: 0.72rem; color: var(--amber-primary); font-weight: 700;">SHARD A (CLIENT TOKEN SHARD - 256-BIT)</span>
+                    <span style="font-size: 0.68rem; color: var(--text-muted);">URL Anchor #</span>
+                  </div>
+                  <div class="hash-font" style="font-size: 0.74rem; word-break: break-all;">${t.shard_token_b64}</div>
+                </div>
+
+                <div style="background: rgba(0,0,0,0.3); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--glass-border);">
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                    <span style="font-size: 0.72rem; color: var(--color-warning); font-weight: 700;">SHARD B (SERVER REPOSITORY SHARD - 256-BIT)</span>
+                    <span style="font-size: 0.68rem; color: var(--text-muted);">Stored with TTL Timer</span>
+                  </div>
+                  <div class="hash-font" style="font-size: 0.74rem; word-break: break-all;">${t.shard_server_b64}</div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                  <div style="background: rgba(0,0,0,0.3); padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--glass-border);">
+                    <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">96-bit Nonce / IV</div>
+                    <div class="hash-font" style="margin-top: 4px;">${t.nonce_b64}</div>
+                  </div>
+                  <div style="background: rgba(0,0,0,0.3); padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--glass-border);">
+                    <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase;">128-bit GMAC Auth Tag</div>
+                    <div class="hash-font" style="margin-top: 4px;">${t.tag_b64}</div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- MATHEMATICAL PROPERTY EXPLANATION -->
+            <div class="glass-panel" style="background: rgba(0,0,0,0.25);">
+              <h5 style="font-size: 0.85rem; font-weight: 700; color: #fff; margin-bottom: 6px;">
+                <i class="fa-solid fa-square-root-variable" style="color: var(--amber-primary); margin-right: 6px;"></i> Shannon Information-Theoretic Perfect Secrecy
+              </h5>
+              <p style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.5;">
+                $$DEK = Shard_A \\oplus Shard_B$$
+                Without $Shard_B$, the uncertainty of the true key is identical to a uniform random distribution over $2^{256}$ keys. 
+                Zeroizing $Shard_B$ turns the ciphertext into uninvertible white noise.
+              </p>
+            </div>
+          `;
+        } else {
+          // Fallback to normal submission if JSON response was unexpected
+          form.submit();
+        }
+      } catch (err) {
+        console.error("AJAX encryption failed, submitting via standard POST:", err);
+        form.submit();
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalBtnText;
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}About PrivacyLens | Cryptographic Architecture{% endblock %}
+{% block page_heading %}Platform Architecture & Overview{% endblock %}
+{% block page_subheading %}Understanding the security foundations and novel cryptographic workflows of PrivacyLens{% endblock %}
+
+{% block content %}
+<!-- HERO BANNER (Dribbble/Concert Style Glass) -->
+<div class="hero-banner">
+  <div class="hero-pill">
+    <i class="fa-solid fa-sparkles"></i> Capstone Innovation
+  </div>
+  <h1 class="hero-title">PrivacyLens: Cryptographic Shield for Digital Media</h1>
+  <p class="hero-subtitle">
+    Standard media sharing exposes personal GPS coordinates, camera serial numbers, and temporal fingerprints. 
+    <strong>PrivacyLens</strong> re-engineers media distribution with deterministic metadata neutralization, 
+    authenticated Galois-counter ciphers, ephemeral 2-of-2 split-key self-destruction, and immutable hash-chain audit ledgers.
+  </p>
+  <div style="display: flex; gap: 14px; flex-wrap: wrap;">
+    <a href="{{ url_for('studio') }}" class="btn-amber">
+      <i class="fa-solid fa-cloud-arrow-up"></i> Launch Metadata Profiler
+    </a>
+    <a href="{{ url_for('attack_lab_view') }}" class="btn-glass">
+      <i class="fa-solid fa-skull-crossbones" style="color: var(--amber-primary);"></i> Open Attack Simulation Lab
+    </a>
+  </div>
+</div>
+
+<!-- 5 CORE ARCHITECTURAL MODULES (GRID OF GLASS CARDS) -->
+<div style="margin-bottom: 40px;">
+  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
+    <div>
+      <h3 style="font-size: 1.3rem; font-weight: 700; color: #fff;">The 5-Pillar Cryptographic Engine</h3>
+      <p style="font-size: 0.82rem; color: var(--text-muted);">Each component enforces a mathematically provable security property</p>
+    </div>
+    <div class="badge-chip badge-warning">
+      <i class="fa-solid fa-layer-group"></i> 5 Integrated Modules
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
+    
+    <!-- Pillar 1 -->
+    <div class="glass-panel glass-card-interactive" onclick="window.location='{{ url_for('studio') }}'">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
+        <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(229, 169, 93, 0.12); border: 1px solid rgba(229, 169, 93, 0.3); display: flex; align-items: center; justify-content: center;">
+          <i class="fa-solid fa-crosshairs" style="color: var(--amber-primary); font-size: 1.2rem;"></i>
+        </div>
+        <span class="badge-chip badge-danger">Module 1</span>
+      </div>
+      <h4 style="font-size: 1.05rem; font-weight: 700; color: #fff; margin-bottom: 8px;">Metadata Profiler & Dual-Vault</h4>
+      <p style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 14px;">
+        Scans binary EXIF headers for high-risk markers: GPS coordinates, device serial numbers, and creator signatures. Automatically encapsulates original forensic data into an RSA-OAEP Owner Cryptovault.
+      </p>
+      <div style="font-size: 0.72rem; color: var(--amber-primary); font-weight: 600;">
+        <i class="fa-solid fa-arrow-right"></i> Unit 2: Asymmetric RSA Key Encapsulation
+      </div>
+    </div>
+
+    <!-- Pillar 2 -->
+    <div class="glass-panel glass-card-interactive" onclick="window.location='{{ url_for('sanitization_view') }}'">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
+        <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(82, 196, 26, 0.12); border: 1px solid rgba(82, 196, 26, 0.3); display: flex; align-items: center; justify-content: center;">
+          <i class="fa-solid fa-broom" style="color: var(--color-success); font-size: 1.2rem;"></i>
+        </div>
+        <span class="badge-chip badge-success">Module 2</span>
+      </div>
+      <h4 style="font-size: 1.05rem; font-weight: 700; color: #fff; margin-bottom: 8px;">Sanitization & Transposition</h4>
+      <p style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 14px;">
+        Purges all APP1/EXIF segments from raster images. Applies key-driven spatial block transposition to break pixel spatial correlation before encryption, verified with Perceptual Hashing (pHash).
+      </p>
+      <div style="font-size: 0.72rem; color: var(--color-success); font-weight: 600;">
+        <i class="fa-solid fa-arrow-right"></i> Unit 1: Classical Transposition & Steganography Defense
+      </div>
+    </div>
+
+    <!-- Pillar 3 -->
+    <div class="glass-panel glass-card-interactive" onclick="window.location='{{ url_for('encrypt_share_view') }}'">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
+        <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(24, 144, 255, 0.12); border: 1px solid rgba(24, 144, 255, 0.3); display: flex; align-items: center; justify-content: center;">
+          <i class="fa-solid fa-shield-halved" style="color: var(--color-info); font-size: 1.2rem;"></i>
+        </div>
+        <span class="badge-chip badge-info">Module 3</span>
+      </div>
+      <h4 style="font-size: 1.05rem; font-weight: 700; color: #fff; margin-bottom: 8px;">Authenticated AES-256-GCM</h4>
+      <p style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 14px;">
+        High-throughput symmetric encryption utilizing Galois/Counter Mode (GCM). Produces a 128-bit authentication tag that instantly detects any single bit altered in storage or transit.
+      </p>
+      <div style="font-size: 0.72rem; color: var(--color-info); font-weight: 600;">
+        <i class="fa-solid fa-arrow-right"></i> Unit 2: Symmetric Block Ciphers & AEAD
+      </div>
+    </div>
+
+    <!-- Pillar 4 -->
+    <div class="glass-panel glass-card-interactive" onclick="window.location='{{ url_for('encrypt_share_view') }}'">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
+        <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(250, 173, 20, 0.12); border: 1px solid rgba(250, 173, 20, 0.3); display: flex; align-items: center; justify-content: center;">
+          <i class="fa-solid fa-hourglass-half" style="color: var(--color-warning); font-size: 1.2rem;"></i>
+        </div>
+        <span class="badge-chip badge-warning">Module 4</span>
+      </div>
+      <h4 style="font-size: 1.05rem; font-weight: 700; color: #fff; margin-bottom: 8px;">Split-Key Ephemeral Self-Destruct</h4>
+      <p style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 14px;">
+        Unlike naive database expiry checks, the Data Encryption Key is split into two XOR shards ($K_{\text{token}} \oplus K_{\text{server}}$). At expiration, the server wipes its shard, rendering decryption mathematically impossible.
+      </p>
+      <div style="font-size: 0.72rem; color: var(--color-warning); font-weight: 600;">
+        <i class="fa-solid fa-arrow-right"></i> Units 2 & 4: Ephemeral Key Exchange & Forward Secrecy
+      </div>
+    </div>
+
+    <!-- Pillar 5 -->
+    <div class="glass-panel glass-card-interactive" onclick="window.location='{{ url_for('audit_view') }}'">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
+        <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(229, 169, 93, 0.12); border: 1px solid rgba(229, 169, 93, 0.3); display: flex; align-items: center; justify-content: center;">
+          <i class="fa-solid fa-cubes-stacked" style="color: var(--amber-primary); font-size: 1.2rem;"></i>
+        </div>
+        <span class="badge-chip badge-warning">Module 5</span>
+      </div>
+      <h4 style="font-size: 1.05rem; font-weight: 700; color: #fff; margin-bottom: 8px;">Tamper-Evident Hash Chain</h4>
+      <p style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 14px;">
+        Every sanitization, encryption, access, and key shredding event is hashed into a SHA-256 chained ledger. Any administrator or intruder modifying past logs is immediately identified during verification.
+      </p>
+      <div style="font-size: 0.72rem; color: var(--amber-primary); font-weight: 600;">
+        <i class="fa-solid fa-arrow-right"></i> Unit 3: Cryptographic Hashing & MAC Integrity
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- NOVELTY HIGHLIGHT BOX -->
+<div class="glass-panel" style="background: linear-gradient(135deg, rgba(22, 26, 36, 0.8) 0%, rgba(14, 16, 23, 0.95) 100%); border-left: 4px solid var(--amber-primary); padding: 32px; margin-bottom: 36px;">
+  <div style="display: flex; align-items: flex-start; gap: 20px;">
+    <div style="font-size: 2.2rem; color: var(--amber-primary);">
+      <i class="fa-solid fa-lightbulb"></i>
+    </div>
+    <div>
+      <h3 style="font-size: 1.25rem; font-weight: 700; color: #fff; margin-bottom: 10px;">
+        Why PrivacyLens is Academically Novel for Cryptography (CSA51)
+      </h3>
+      <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 12px;">
+        Most capstones simply invoke <code>file.save()</code> and basic AES libraries without addressing real-world threat vectors. 
+        PrivacyLens introduces the <strong>TAAC (Transposition-Augmented Authenticated Cascade)</strong> model:
+      </p>
+      <ul style="list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 0.86rem; color: var(--text-secondary);">
+        <li style="display: flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-circle-check" style="color: var(--amber-primary);"></i>
+          <strong>Defense Against Spatial Frequency Attacks:</strong> Pre-encryption block permutation eliminates visual auto-correlation in image matrices.
+        </li>
+        <li style="display: flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-circle-check" style="color: var(--amber-primary);"></i>
+          <strong>True Mathematical Self-Destruction:</strong> When links expire, zeroizing the server key shard guarantees that Shannon's Information-Theoretic security protects the ciphertext forever, even if an attacker hacks the database.
+        </li>
+        <li style="display: flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-circle-check" style="color: var(--amber-primary);"></i>
+          <strong>Dual-State Forensics:</strong> Stripped public image for recipient vs. RSA-OAEP encrypted vault for the original author.
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

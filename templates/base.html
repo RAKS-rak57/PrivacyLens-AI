@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}PrivacyLens | Cryptographic Media Sanitization & Ephemeral Access{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <div class="app-container">
+    <!-- LEFT GLASS SIDEBAR -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand-section">
+          <div class="brand-badge">
+            <i class="fa-solid fa-shield-halved" style="color: var(--amber-primary); font-size: 1.15rem;"></i>
+          </div>
+          <div class="brand-text">
+            <h1>PRIVACY<span>LENS</span></h1>
+            <p>Cryptographic Defense</p>
+          </div>
+        </div>
+
+        <ul class="nav-menu">
+          <span class="nav-label">Core Architecture</span>
+          <li>
+            <a href="{{ url_for('about') }}" class="nav-link {% if active_page == 'about' %}active{% endif %}">
+              <i class="fa-solid fa-compass"></i>
+              <span>About PrivacyLens</span>
+            </a>
+          </li>
+          <li>
+            <a href="{{ url_for('studio') }}" class="nav-link {% if active_page == 'studio' %}active{% endif %}">
+              <i class="fa-solid fa-radar"></i>
+              <span>Metadata Profiler</span>
+            </a>
+          </li>
+          <li>
+            <a href="{{ url_for('sanitization_view') }}" class="nav-link {% if active_page == 'sanitize' %}active{% endif %}">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span>Sanitization & Transpose</span>
+            </a>
+          </li>
+          <li>
+            <a href="{{ url_for('encrypt_share_view') }}" class="nav-link {% if active_page == 'encrypt' %}active{% endif %}">
+              <i class="fa-solid fa-key"></i>
+              <span>Encrypt & Split-Key</span>
+            </a>
+          </li>
+
+          <span class="nav-label" style="margin-top: 14px;">Verification & Attacks</span>
+          <li>
+            <a href="{{ url_for('attack_lab_view') }}" class="nav-link {% if active_page == 'attack' %}active{% endif %}">
+              <i class="fa-solid fa-flask-vial"></i>
+              <span>Attack Simulation Lab</span>
+            </a>
+          </li>
+          <li>
+            <a href="{{ url_for('audit_view') }}" class="nav-link {% if active_page == 'audit' %}active{% endif %}">
+              <i class="fa-solid fa-link"></i>
+              <span>Hash-Chain Audit</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- SIDEBAR FOOTER -->
+      <div class="sidebar-footer">
+        {% if session.get('user_id') %}
+        <div class="user-badge">
+          <div class="user-avatar">
+            {{ session.get('username', 'U')[0]|upper }}
+          </div>
+          <div class="user-info">
+            <div class="user-name">{{ session.get('username') }}</div>
+            <div class="user-role">Cryptographic Officer</div>
+          </div>
+        </div>
+        <a href="{{ url_for('logout') }}" class="btn-sidebar-action">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          <span>Sign Out</span>
+        </a>
+        {% else %}
+        <a href="{{ url_for('auth_view') }}" class="btn-sidebar-action" style="background: var(--amber-primary); color: #111;">
+          <i class="fa-solid fa-shield-keyhole"></i>
+          <span>Sign In / Register</span>
+        </a>
+        {% endif %}
+      </div>
+    </aside>
+
+    <!-- MAIN VIEWPORT -->
+    <main class="main-viewport">
+      <!-- TOP STATUS BAR -->
+      <div class="top-nav">
+        <div class="page-title">
+          <h2>{% block page_heading %}PrivacyLens Platform{% endblock %}</h2>
+          <p>{% block page_subheading %}Zero-Knowledge Metadata Neutralization & Cryptographic Ephemeral Sharing{% endblock %}</p>
+        </div>
+        <div class="top-actions">
+          <div class="badge-chip badge-success" title="Crypto-Subsystem Status">
+            <span class="pulsing-dot active"></span> AES-256-GCM / TAAC Online
+          </div>
+          <a href="{{ url_for('attack_lab_view') }}" class="btn-glass" style="padding: 8px 16px; font-size: 0.8rem;">
+            <i class="fa-solid fa-bug" style="color: var(--amber-primary);"></i> Test Defenses
+          </a>
+        </div>
+      </div>
+
+      <!-- FLASH MESSAGES -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div style="margin-bottom: 24px;">
+            {% for category, message in messages %}
+              <div class="glass-panel" style="padding: 14px 20px; border-left: 4px solid {% if category == 'danger' %}var(--color-danger){% elif category == 'success' %}var(--color-success){% else %}var(--amber-primary){% endif %}; margin-bottom: 10px;">
+                <div style="display: flex; align-items: center; gap: 10px; font-size: 0.9rem;">
+                  <i class="fa-solid {% if category == 'danger' %}fa-triangle-exclamation" style="color: var(--color-danger);{% elif category == 'success' %}fa-circle-check" style="color: var(--color-success);{% else %}fa-circle-info" style="color: var(--amber-primary);{% endif %}"></i>
+                  <span>{{ message }}</span>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <!-- PAGE CONTENT -->
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

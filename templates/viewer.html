@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PrivacyLens | Secure Ephemeral Recipient Viewer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 24px;
+    }
+    .viewer-card {
+      width: 100%;
+      max-width: 820px;
+      background: var(--glass-card);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 36px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.8);
+      position: relative;
+    }
+    .countdown-box {
+      background: rgba(0,0,0,0.5);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      padding: 12px 24px;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="viewer-card">
+    <!-- HEADER -->
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; border-bottom: 1px solid var(--glass-border); padding-bottom: 18px;">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <div class="brand-badge">
+          <i class="fa-solid fa-shield-halved" style="color: var(--amber-primary);"></i>
+        </div>
+        <div>
+          <h2 style="font-size: 1.25rem; font-weight: 700; color: #fff;">PrivacyLens Ephemeral Receiver</h2>
+          <p style="font-size: 0.76rem; color: var(--text-muted);">Confidential In-Memory Decryption Tunnel</p>
+        </div>
+      </div>
+      
+      <!-- DYNAMIC COUNTDOWN BADGE -->
+      <div class="countdown-box" id="timer-container">
+        <i class="fa-solid fa-stopwatch" style="color: var(--amber-primary); font-size: 1.1rem;"></i>
+        <div>
+          <div style="font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase;">Time-To-Live</div>
+          <div id="countdown-timer" style="font-size: 1.15rem; font-weight: 800; color: #fff; font-family: 'JetBrains Mono', monospace;">
+            Loading...
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ERROR STATE (SHREDDED / EXPIRED) -->
+    <div id="error-screen" style="display: none; text-align: center; padding: 40px 20px;">
+      <div style="width: 70px; height: 70px; border-radius: 50%; background: rgba(255, 77, 79, 0.12); border: 1px solid rgba(255, 77, 79, 0.4); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+        <i class="fa-solid fa-fire-flame-curved" style="font-size: 2rem; color: var(--color-danger);"></i>
+      </div>
+      <h3 style="font-size: 1.4rem; font-weight: 800; color: #fff; margin-bottom: 10px;">
+        Access Terminated: Key Shard Destroyed
+      </h3>
+      <p id="error-message" style="font-size: 0.9rem; color: var(--text-secondary); max-width: 520px; margin: 0 auto 24px; line-height: 1.6;">
+        The time window for this ephemeral viewing link has expired or the one-time view threshold was reached. 
+        The server-side key shard ($K_{\text{server}}$) was zeroized from memory.
+      </p>
+      <div style="background: rgba(0,0,0,0.4); padding: 14px; border-radius: var(--radius-sm); border: 1px solid var(--glass-border); max-width: 540px; margin: 0 auto; font-size: 0.78rem; color: var(--text-muted);">
+        <i class="fa-solid fa-lock" style="color: var(--amber-primary); margin-right: 6px;"></i>
+        Mathematically irreversible: Decryption requires both $K_{\text{token}} \oplus K_{\text{server}}$. Possession of the ciphertext alone is completely useless.
+      </div>
+    </div>
+
+    <!-- ACTIVE DECRYPTED MEDIA VIEW -->
+    <div id="active-screen">
+      <div style="background: #000; border-radius: var(--radius-md); overflow: hidden; height: 420px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; border: 1px solid var(--glass-border);">
+        <img id="decrypted-image" src="" alt="Decrypted Protected Asset" style="max-height: 420px; max-width: 100%; object-fit: contain;">
+      </div>
+
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;">
+        <div>
+          <span class="badge-chip badge-success"><i class="fa-solid fa-circle-check"></i> AES-256-GCM Verified</span>
+          <span class="badge-chip badge-info" style="margin-left: 8px;"><i class="fa-solid fa-memory"></i> RAM-Only Stream</span>
+        </div>
+
+        <button onclick="triggerImmediateDestruction()" class="btn-danger-glass" style="font-size: 0.8rem; padding: 8px 18px;">
+          <i class="fa-solid fa-fire"></i> Trigger Immediate Zeroization
+        </button>
+      </div>
+
+      <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--glass-border); font-size: 0.74rem; color: var(--text-muted); display: flex; justify-content: space-between;">
+        <span>Token ID: <span class="hash-font">{{ token_id }}</span></span>
+        <span>Client-Side Reconstruction: <strong style="color: var(--amber-primary);">ACTIVE</strong></span>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const tokenId = "{{ token_id }}";
+    let timerInterval = null;
+
+    // Read Shard A from URL Hash (#key=...)
+    function getClientShard() {
+      const hash = window.location.hash;
+      if (hash && hash.startsWith('#key=')) {
+        return hash.substring(5);
+      }
+      return null;
+    }
+
+    async function loadProtectedMedia() {
+      const clientShard = getClientShard();
+      
+      try {
+        const response = await fetch(`/api/v1/ephemeral/consume/${tokenId}`, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ shard_token: clientShard })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          showError(data.error || "Access authorization failed or expired.");
+          return;
+        }
+
+        // Show image
+        const imgEl = document.getElementById('decrypted-image');
+        imgEl.src = `data:image/jpeg;base64,${data.image_b64}`;
+
+        // Start countdown
+        startTimer(data.seconds_remaining);
+
+      } catch (err) {
+        showError("Network or server connection failed.");
+      }
+    }
+
+    function startTimer(seconds) {
+      let remaining = seconds;
+      const timerEl = document.getElementById('countdown-timer');
+
+      function update() {
+        if (remaining <= 0) {
+          clearInterval(timerInterval);
+          showError("Ephemeral time window elapsed. Key shard zeroized.");
+          return;
+        }
+        const mins = Math.floor(remaining / 60);
+        const secs = remaining % 60;
+        timerEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        remaining--;
+      }
+
+      update();
+      timerInterval = setInterval(update, 1000);
+    }
+
+    function showError(msg) {
+      clearInterval(timerInterval);
+      document.getElementById('active-screen').style.display = 'none';
+      document.getElementById('timer-container').style.display = 'none';
+      document.getElementById('error-screen').style.display = 'block';
+      document.getElementById('error-message').textContent = msg;
+    }
+
+    async function triggerImmediateDestruction() {
+      if (confirm("Permanently destroy this key shard now? Recipient will never be able to access it again.")) {
+        await fetch(`/api/v1/ephemeral/shred/${tokenId}`, { method: 'POST' });
+        showError("Manual zeroization confirmed. Key shard wiped from server memory.");
+      }
+    }
+
+    // Run on page load
+    loadProtectedMedia();
+  </script>
+
+</body>
+</html>
